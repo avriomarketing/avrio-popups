@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>avrio-popups — Demo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 40px; line-height: 1.6; }
+    main { max-width: 720px; margin: 0 auto; }
+    .filler { height: 60vh; background: #f4f4f4; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #999; margin: 24px 0; }
+    button, a.btn { display: inline-block; padding: 10px 18px; background: #1a3c6e; color: #fff; border: 0; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: 15px; margin-right: 8px; }
+    button.secondary { background: #888; }
+
+    /* ---- Popup-Styling: entspricht dem, was in Webflow gepflegt wird ---- */
+    .popups-wrapper { position: fixed; inset: 0; z-index: 9000; display: none; align-items: center; justify-content: center; }
+    .popup-overlay { position: absolute; inset: 0; background: rgba(10, 20, 40, 0.6); }
+    .popup { position: relative; z-index: 1; background: #fff; border-radius: 12px; padding: 40px; max-width: 480px; width: calc(100% - 40px); box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .popup h3 { margin-top: 0; }
+    .popup-close { position: absolute; top: 12px; right: 16px; background: none; border: 0; font-size: 24px; cursor: pointer; color: #666; padding: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>avrio-popups — Demo</h1>
+    <p>Testseite für <code>avrio-popups.js</code>. Öffne die Konsole für Events.</p>
+
+    <p>
+      <a href="#" class="btn" av-popup-open="newsletter">Newsletter-Popup öffnen</a>
+      <a href="#" class="btn" av-popup-open="beratung">Beratungs-Popup öffnen</a>
+    </p>
+    <p>
+      <button class="secondary" onclick="avPopup.setConsent(true); alert('Consent erteilt — visits/time-on-site aktiv')">Consent erteilen</button>
+      <button class="secondary" onclick="avPopup.setConsent(false)">Consent widerrufen</button>
+      <button class="secondary" onclick="avPopup.reset(); location.reload()">Storage zurücksetzen</button>
+    </p>
+
+    <div class="filler">Seiteninhalt (Scroll-Lock-Test)</div>
+    <div class="filler">Mehr Seiteninhalt</div>
+  </main>
+
+  <!-- ======================= Popups Wrapper (wie in Webflow) ======================= -->
+  <div class="popups-wrapper" av-popup-element="wrapper" style="display: none;">
+    <div class="popup-overlay" av-popup-element="overlay"></div>
+
+    <!-- Popup 1: manuell + merkt sich Schließen 7 Tage -->
+    <div class="popup" av-popup="newsletter" av-popup-animation="slide-up" av-popup-remember="7">
+      <button class="popup-close" av-popup-close aria-label="Schließen">×</button>
+      <h3>Newsletter abonnieren</h3>
+      <p>Erhalte neue Artikel und Ressourcen direkt in dein Postfach.</p>
+      <button av-popup-close>Beratung anfragen</button>
+    </div>
+
+    <!-- Popup 2: öffnet automatisch 3 s nach Seitenaufruf -->
+    <div class="popup" av-popup="beratung" av-popup-animation="scale"
+         av-popup-trigger="load" av-popup-delay="3" av-popup-remember="1" av-popup-priority="5">
+      <button class="popup-close" av-popup-close aria-label="Schließen">×</button>
+      <h3>Kostenlose Erstberatung</h3>
+      <p>Dieses Popup öffnet sich automatisch 3 Sekunden nach dem Seitenaufruf (Trigger: load).</p>
+      <button av-popup-close>Alles klar</button>
+    </div>
+
+    <!-- Popup 3: Marketing-Trigger, erscheint ab dem 2. Besuch — nur mit Consent -->
+    <div class="popup" av-popup="wiederkehrer"
+         av-popup-trigger="visits" av-popup-visits="2" av-popup-remember="30" av-popup-priority="10">
+      <button class="popup-close" av-popup-close aria-label="Schließen">×</button>
+      <h3>Schön, dass du wieder da bist!</h3>
+      <p>Dieses Popup erscheint ab dem 2. Besuch — aber nur, wenn Consent erteilt wurde.</p>
+    </div>
+  </div>
+
+  <script>
+    ['open', 'close', 'consent'].forEach(function (t) {
+      document.addEventListener('av-popup:' + t, function (e) { console.log('[event] av-popup:' + t, e.detail); });
+    });
+  </script>
+  <script src="../avrio-popups.js"></script>
+</body>
+</html>
