@@ -39,6 +39,16 @@ Zusätzlich funktioniert `#popup=newsletter` als URL-Fragment — praktisch für
 
 ## Attribut-Referenz
 
+**Wichtig:** Alle Attribute unter „Optionen am Popup-Div" und „Auto-Trigger am Popup-Div" gehören direkt auf dasselbe Element wie `av-popup="name"` — also aufs Popup-Div selbst, nicht auf den Wrapper, das Overlay oder den Öffnen-Link. Beispiel:
+
+```html
+<div class="popup" av-popup="newsletter" av-popup-animation="slide-up" av-popup-remember="7">
+  ...
+</div>
+```
+
+In Webflow: das Popup-Div auswählen → Element Settings → „Custom Attributes" → dort das jeweilige Attribut ergänzen.
+
 ### Elemente
 
 | Attribut | Element | Bedeutung |
@@ -51,31 +61,37 @@ Zusätzlich funktioniert `#popup=newsletter` als URL-Fragment — praktisch für
 
 ### Optionen am Popup-Div
 
-| Attribut | Default | Bedeutung |
-|---|---|---|
-| `av-popup-animation` | `fade` | `fade`, `slide-up`, `slide-down`, `scale`, `none` |
-| `av-popup-duration` | `300` | Animationsdauer in ms |
-| `av-popup-display` | `block` | display-Wert des Popups im offenen Zustand |
-| `av-popup-remember` | — | Tage, die das Popup nach dem Schließen nicht mehr **automatisch** erscheint (manuelles Öffnen geht immer) |
+| Attribut | Default | Bedeutung | Modus |
+|---|---|---|---|
+| `av-popup-animation` | `fade` | `fade`, `slide-up`, `slide-down`, `scale`, `none` | Funktional |
+| `av-popup-duration` | `300` | Animationsdauer in ms | Funktional |
+| `av-popup-display` | `block` | display-Wert des Popups im offenen Zustand | Funktional |
+| `av-popup-remember` | — | Tage, die das Popup nach dem Schließen nicht mehr **automatisch** erscheint (manuelles Öffnen geht immer) | Funktional |
 
 ### Auto-Trigger am Popup-Div
 
 Pro Seitenaufruf öffnet sich maximal **ein** Popup automatisch. Sind mehrere gleichzeitig fällig, gewinnt die höhere `av-popup-priority` (Default `0`).
 
-| Trigger | Zusatz-Attribute | Bedeutung |
-|---|---|---|
-| `av-popup-trigger="load"` | `av-popup-delay="5"` | Öffnet X Sekunden nach Seitenaufruf |
-| `av-popup-trigger="time-on-site"` | `av-popup-time="60"` | Öffnet, sobald der Besucher X Sekunden kumuliert auf der Domain war (seitenübergreifend, pro Browser-Session, nur sichtbarer Tab) — **Consent nötig** |
-| `av-popup-trigger="visits"` | `av-popup-visits="3"`, optional `av-popup-delay` | Öffnet ab dem X-ten Besuch (1 Besuch = 1 Browser-Session) — **Consent nötig** |
+| Trigger | Zusatz-Attribute | Bedeutung | Modus |
+|---|---|---|---|
+| `av-popup-trigger="load"` | `av-popup-delay="5"` | Öffnet X Sekunden nach Seitenaufruf | Funktional |
+| `av-popup-trigger="time-on-site"` | `av-popup-time="60"` | Öffnet, sobald der Besucher X Sekunden kumuliert auf der Domain war (seitenübergreifend, pro Browser-Session, nur sichtbarer Tab) | **Marketing** |
+| `av-popup-trigger="visits"` | `av-popup-visits="3"`, optional `av-popup-delay` | Öffnet ab dem X-ten Besuch (1 Besuch = 1 Browser-Session) | **Marketing** |
 
 Empfehlung: Auto-Trigger immer mit `av-popup-remember` kombinieren, sonst erscheint das Popup bei jedem Seitenaufruf erneut.
 
 ## DSGVO / Consent
 
-Das Skript trennt zwei Ebenen:
+Das Skript kennt zwei Modi. **Ohne jeden Consent-Aufruf ist immer der funktionale Modus aktiv** — das Skript braucht keine Initialisierung, um zu funktionieren.
 
-- **Funktional (immer aktiv, keine Einwilligung nötig):** Das Merken von „Popup wurde geschlossen" (`av-popup-remember`) setzt den ausdrücklichen Wunsch des Besuchers um und ist technisch erforderlich (§ 25 Abs. 2 TTDSG).
-- **Marketing (nur mit Consent):** Besucherzählung (`visits`) und Zeit-auf-Domain (`time-on-site`) sind Verhaltenstracking. Ohne Consent werden diese Daten weder geschrieben noch gelesen — die Trigger bleiben stumm.
+| Modus | Aktiv wann | Betrifft |
+|---|---|---|
+| **Funktional** | Immer, per Default, keine Einwilligung nötig | Öffnen/Schließen, Overlay-Klick, ESC, alle Animationen, `av-popup-remember`, Trigger `load` |
+| **Marketing** | Nur nach `avPopup.setConsent(true)` | Besucherzählung (`visits`), Zeit-auf-Domain (`time-on-site`) |
+
+`av-popup-remember` ist bewusst **funktional**, nicht Marketing: Es setzt nur den ausdrücklichen Wunsch „dieses Popup nicht mehr anzeigen" um und ist technisch erforderlich (§ 25 Abs. 2 TTDSG) — es funktioniert also sofort, ganz ohne `setConsent(true)`.
+
+**Was passiert, wenn ein Marketing-Attribut ohne aktivierten Marketing-Modus genutzt wird?** Nichts Schädliches, aber auch nichts Sichtbares: `av-popup-trigger="visits"` bzw. `"time-on-site"` bleiben stumm. Es werden keine Besuchsdaten geschrieben oder gelesen, das jeweilige Popup öffnet sich nie automatisch — unabhängig davon, wie oft oder wie lange der Besucher auf der Seite ist. Erst `avPopup.setConsent(true)` schaltet die Zählung frei und die Trigger können auslösen.
 
 Consent erteilen — aus dem Cookie-Banner/Consent-Tool heraus:
 
