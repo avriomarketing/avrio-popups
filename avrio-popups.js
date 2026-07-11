@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var A = 'av-popup';            // Attribut-Präfix
   var STORE = 'av-popup:';       // Storage-Key-Präfix
   var DEFAULT_DURATION = 300;    // ms
@@ -165,14 +165,22 @@
 
   // ------------------------------------------------------------- Öffnen
 
+  // Prüft den tatsächlichen DOM-Zustand statt sich blind auf state.openName zu verlassen.
+  // Wichtig, falls ein Popup von außerhalb (z. B. eine nicht entfernte alte Webflow-
+  // Interaction) geschlossen wurde, ohne dass unser close() dabei aufgerufen wurde —
+  // sonst bliebe state.openName hängen und ein erneutes Öffnen würde nie mehr greifen.
+  function isVisuallyOpen(popup) {
+    return !!popup && getComputedStyle(popup).display !== 'none';
+  }
+
   function open(name, meta) {
     var popup = getPopup(name);
     if (!popup) {
       window.console && console.warn('[av-popup] Kein Popup mit ' + A + '="' + name + '" gefunden.');
       return;
     }
-    if (state.openName === name) return;
-    if (state.openName) closeNow(); // nur ein Popup gleichzeitig
+    if (state.openName === name && isVisuallyOpen(popup)) return;
+    if (state.openName && state.openName !== name) closeNow(); // nur ein Popup gleichzeitig
 
     var wrapper = getWrapper(popup);
     var overlay = getOverlay(wrapper);

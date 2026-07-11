@@ -139,4 +139,5 @@ Automatisch vom Skript: `role="dialog"` + `aria-modal`, Fokus springt ins Popup 
 
 ## Changelog
 
+- **1.0.1** — Fix: Ein Popup, das von außerhalb geschlossen wurde (z. B. durch eine noch nicht entfernte alte Webflow-Interaction statt über `av-popup-close`), ließ sich per `av-popup-open` nicht mehr erneut öffnen. Das Skript verglich nur seinen internen Zustand, nicht den tatsächlichen DOM-Zustand. `open()` prüft jetzt zusätzlich, ob das Popup wirklich sichtbar ist.
 - **1.0.0** — Initiale Version: Öffnen/Schließen per Attribut, Overlay/ESC-Close, Animationen, Auto-Trigger (load, time-on-site, visits), remember-Sperre, Consent-Gate, Hash-Trigger, JS-API, Events, A11y.
