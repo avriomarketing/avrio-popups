@@ -48,7 +48,7 @@ https://cdn.jsdelivr.net/gh/avriomarketing/avrio-popups@v1.0.2/avrio-popups.js
 
 - Die Version steht **in der URL** (`@v1.0.2`). jsDelivr cached jede Version dauerhaft (`immutable`) → kein `?v=`-Cache-Buster nötig. Für ein Update wird nur die Versionsnummer in der URL geändert.
 - Immer eine **feste Version** einbinden, nie `@main` oder `@latest`: so ändert sich eine Live-Site nie unbemerkt.
-- Minifizierte Variante (jsDelivr erzeugt sie automatisch): `…@v1.0.2/avrio-popups.min.js`.
+- Minifizierte Variante (7 statt 15 KB, jsDelivr erzeugt sie automatisch): `…@v1.0.2/avrio-popups.min.js`. Getestet und funktionsgleich. Wird ein SRI-Hash gebraucht, die normale `.js` nehmen.
 
 ### Wo in Webflow
 
@@ -378,8 +378,10 @@ Die Datei auf `cdn.avrio-hosting.de` ist identisch mit dem Tag `v1.0.1`. Erst we
 
 | Version | SRI-Hash (`integrity`) |
 |---|---|
-| `v1.0.2` | *wird nach dem Release eingetragen* |
-| `v1.0.1` | *wird nach dem Release eingetragen* |
+| `v1.0.2` | `sha384-pSR1fyJeaMfGlB5BGLogMjAMt4vOJ0Rqm66ljW2C7cBCOOB85wgQt4Nc3llHZWIG` |
+| `v1.0.1` | `sha384-G4zD5VWLURTOGACfPsQpCXyIFJtYqGWuFcjpRR5zipQCQB4pjFcUaTbGvf557krF` |
+
+Die Hashes gelten für `avrio-popups.js`, nicht für die von jsDelivr erzeugte `.min.js`.
 
 - **1.0.2**
   - Skript bricht ab, wenn es schon einmal geladen wurde (vorher liefen zwei Instanzen gegeneinander).
