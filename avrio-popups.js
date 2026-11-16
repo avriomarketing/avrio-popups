@@ -1,14 +1,18 @@
 /*!
- * avrio-popups.js — v1.0.0
+ * avrio-popups.js
  * Attribut-gesteuerte Popups für Webflow (Finsweet-Style)
- * avrio marketing GmbH — https://cdn.avrio-hosting.de
+ * avrio marketing GmbH — https://github.com/avriomarketing/avrio-popups
  *
- * Doku: siehe README.md im Repo
+ * Doku: README.md im Repo
  */
 (function () {
   'use strict';
 
-  var VERSION = '1.0.1';
+  // Doppelt eingebunden (z. B. Site Settings + Embed)? Zweite Instanz nicht starten,
+  // sonst laufen zwei unabhängige Zustände und Klick-Listener gegeneinander.
+  if (window.avPopup) return;
+
+  var VERSION = '1.0.2';
   var A = 'av-popup';            // Attribut-Präfix
   var STORE = 'av-popup:';       // Storage-Key-Präfix
   var DEFAULT_DURATION = 300;    // ms
@@ -159,8 +163,10 @@
     openName: null,
     lastFocus: null,
     bodyOverflow: '',
+    scrollLocked: false, // Original-overflow nur beim ersten Sperren merken, nie 'hidden' als Original übernehmen
     autoShown: false,
-    closing: false
+    closing: false,
+    seq: 0 // zählt Öffnen/Schließen hoch; veraltete Schließ-Timer erkennen sich daran
   };
 
   // ------------------------------------------------------------- Öffnen
@@ -181,6 +187,10 @@
     }
     if (state.openName === name && isVisuallyOpen(popup)) return;
     if (state.openName && state.openName !== name) closeNow(); // nur ein Popup gleichzeitig
+
+    // Läuft noch eine Schließ-Animation, deren Timer gleich alles ausblenden würde: entwerten.
+    state.seq++;
+    state.closing = false;
 
     var wrapper = getWrapper(popup);
     var overlay = getOverlay(wrapper);
@@ -204,10 +214,14 @@
     }
     animate(popup, animation, duration, true);
 
-    // Scroll-Lock + Fokus
-    state.bodyOverflow = document.body.style.overflow;
+    // Scroll-Lock + Fokus. Beim Wechsel Popup A → Popup B ist die Sperre schon aktiv:
+    // dann weder overflow noch Fokus-Ursprung überschreiben.
+    if (!state.scrollLocked) {
+      state.bodyOverflow = document.body.style.overflow;
+      state.lastFocus = document.activeElement;
+      state.scrollLocked = true;
+    }
     document.body.style.overflow = 'hidden';
-    state.lastFocus = document.activeElement;
     popup.focus({ preventScroll: true });
 
     state.openName = name;
@@ -226,10 +240,12 @@
     var animation = attr(popup, 'animation', DEFAULT_ANIMATION);
 
     state.closing = true;
+    var token = ++state.seq;
     remember(popup, name);
 
     if (overlay) animate(overlay, 'fade', duration, false);
     animate(popup, animation, duration, false, function () {
+      if (token !== state.seq) return; // inzwischen wieder geöffnet → nicht ausblenden
       if (wrapper) {
         wrapper.style.display = 'none';
         wrapper.setAttribute('aria-hidden', 'true');
@@ -240,6 +256,7 @@
     });
 
     document.body.style.overflow = state.bodyOverflow;
+    state.scrollLocked = false;
     if (state.lastFocus && state.lastFocus.focus) state.lastFocus.focus({ preventScroll: true });
 
     state.openName = null;
