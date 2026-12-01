@@ -370,7 +370,7 @@ Stand 01.12.2026. Alle Einträge stehen im **Head Code der Site Settings**, alle
 | GPP Consulting (`gpp-consulting.de`) | **Live** | über CCM19 `group-bib` | dto. |
 | GPP Notare (`gpp-notare.de`) | **Live** | direkt, ohne CCM19 | dto. |
 
-`popup-karriere` hat auf keiner der drei Sites einen Öffnen-Link (Stand 01.12.2026).
+Geöffnet werden alle drei über Footer-Links mit `av-popup-open` (Karriere seit 01.12.2026; der Karriere-Link in Header und Mobile-Menü von Assekuranz/Consulting führt weiterhin direkt aufs Karriereportal).
 
 Die alte Datei auf `cdn.avrio-hosting.de/libs/avrio-popups/` (= `v1.0.1`) wird von keiner Site mehr geladen und kann gelöscht werden.
 
