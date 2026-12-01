@@ -65,7 +65,7 @@ Auf den GPP-Sites wird das Skript über CCM19 erst nach Einwilligung geladen (js
         src="https://cdn.jsdelivr.net/gh/avriomarketing/avrio-popups@v1.0.2/avrio-popups.js"></script>
 ```
 
-Folge: **Ohne Zustimmung zu dieser CCM19-Gruppe gibt es gar keine Popups**, auch keine per Klick. Das Skript kommt damit klar, wenn es erst nach dem Seitenaufbau nachgeladen wird.
+Ob das Skript dann vor der Einwilligung lädt, entscheidet die CCM19-Konfiguration der Gruppe. Auf den GPP-Sites lädt `group-bib` laut Test vom 01.12.2026 **auch ohne Einwilligung** (Banner noch offen, Popups funktionieren). Wäre die Gruppe einwilligungspflichtig, gäbe es ohne Zustimmung gar keine Popups, auch keine per Klick. Das Skript kommt in beiden Fällen damit klar, erst nach dem Seitenaufbau nachgeladen zu werden.
 
 ### Mit SRI-Hash (optional)
 
@@ -266,10 +266,10 @@ Checkliste, um auf einer Webflow-Site ein Popup komplett einzurichten.
 ### Schritt 1: Skript einbinden
 1. Prüfen, ob es schon geladen wird: veröffentlichte Seite per `curl` holen und nach `avrio-popups` suchen.
 2. Einbinden, je nach Connector:
-   - **`data_scripts_tool` vorhanden** (Connector `e0615e95`):
+   - **`data_scripts_tool`** (seit Ende November 2026 an beiden Connectoren):
      - Entweder `get_site_freeform_code` lesen, die Script-Zeile **anhängen** und mit `set_site_freeform_code` zurückschreiben. Achtung: Das ersetzt den ganzen Block, also immer zuerst lesen.
      - Oder `register_hosted_script` (URL, `integrity_hash` aus dem Changelog, `version` ohne „v", `display_name` „avriopopups") und danach `add_site_script` mit `location: "footer"`.
-   - **Kein Custom-Code-Werkzeug** (Connector `bf83b1a0`, Stand 16.11.2026): Tobias trägt die Zeile in Site Settings → Custom Code ein. Die fertige Zeile mitliefern.
+   - Fehlt das Werkzeug (`get_more_tools` fragen): Tobias trägt die Zeile in Site Settings → Custom Code ein. Die fertige Zeile mitliefern.
 3. Bei CCM19-Sites die Attribute `type="text/x-ccm-loader" data-ccm-loader-group="…"` beibehalten.
 
 ### Schritt 2: Elemente anlegen (`data_element_builder`)
@@ -362,15 +362,17 @@ Regeln:
 
 ## 11. Wo ist es im Einsatz?
 
-Stand 16.11.2026. Alle Einträge stehen im **Head Code der Site Settings** und werden über CCM19 (`group-bib`) geladen.
+Stand 01.12.2026. Alle Einträge stehen im **Head Code der Site Settings**, alle auf jsDelivr `@v1.0.2`, veröffentlicht und auf jeder Sitemap-Seite getestet (Öffnen, Schließen, erneut Öffnen, ESC, Scroll-Lock).
 
-| Site | Status | Eingebunden |
-|---|---|---|
-| GPP Assekuranz (`gpp-assekuranz.webflow.io`) | Staging | `cdn.avrio-hosting.de/…/avrio-popups.js?v=2` (= v1.0.1) → auf jsDelivr umstellen |
-| GPP Consulting (`gpp-consulting.de`) | **Live** | dto. |
-| GPP Notare (`gpp-notare.de`) | **Live** | dto. |
+| Site | Status | Einbindung | Popups |
+|---|---|---|---|
+| GPP Assekuranz (`gpp-assekuranz.webflow.io`) | Staging | über CCM19 `group-bib` | `popup-fachartikel`, `popup-karriere`, `popup-veranstaltungen` (global, alle Seiten) |
+| GPP Consulting (`gpp-consulting.de`) | **Live** | über CCM19 `group-bib` | dto. |
+| GPP Notare (`gpp-notare.de`) | **Live** | direkt, ohne CCM19 | dto. |
 
-Die Datei auf `cdn.avrio-hosting.de` ist identisch mit dem Tag `v1.0.1`. Erst wenn alle Sites umgestellt sind, kann sie dort gelöscht werden.
+`popup-karriere` hat auf keiner der drei Sites einen Öffnen-Link (Stand 01.12.2026).
+
+Die alte Datei auf `cdn.avrio-hosting.de/libs/avrio-popups/` (= `v1.0.1`) wird von keiner Site mehr geladen und kann gelöscht werden.
 
 ---
 
